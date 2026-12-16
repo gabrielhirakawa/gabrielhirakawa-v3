@@ -17,6 +17,7 @@ const minutes = Math.max(1, Math.ceil((post.body || '').split(/\s+/).length / 22
     <p class="intro">Blog</p>
     <h1>{title}</h1>
     <div class="byline">
+      {post.data.draft && <span class="draft-label">{en ? 'Draft' : 'Rascunho'}</span>}
       Gabriel Hirakawa · <time datetime={date.toISOString()}>{dateLabel(date, lang)}</time>
       · {minutes} {en ? 'min read' : 'min de leitura'}
     </div>

@@ -1,8 +1,8 @@
 import rss from '@astrojs/rss';
-import { published, articlePath, type Language } from './posts';
+import { listPosts, articlePath, type Language } from './posts';
 
 export async function feed(site: URL, lang: Language) {
-  const posts = (await published()).filter(post => post.id.endsWith('/' + lang));
+  const posts = (await listPosts()).filter(post => post.id.endsWith('/' + lang));
   return rss({
     site, trailingSlash: false, title: 'Gabriel Hirakawa — Blog',
     description: lang === 'pt' ? 'Programação, tecnologia e carreira' : 'Programming, technology and careers',

@@ -42,7 +42,11 @@ export default function Activity({ lang }: { lang: Language }) {
     if (scroll.current) scroll.current.scrollLeft = scroll.current.scrollWidth;
   }, [days]);
 
-  if (days && !days.length) {
+  if (!days) {
+    return <section className="calendar" role="status" aria-busy="true" aria-label={text.loading} />;
+  }
+
+  if (!days.length) {
     return (
       <section className="calendar" role="status">
         <a href="https://github.com/gabrielhirakawa">{text.profile} ↗</a>
@@ -50,23 +54,21 @@ export default function Activity({ lang }: { lang: Language }) {
     );
   }
 
-  const total = (days || []).reduce((sum, day) => sum + day.count, 0);
+  const total = days.reduce((sum, day) => sum + day.count, 0);
   const weeks: Day[][] = [];
-  (days || []).forEach(day => {
+  days.forEach(day => {
     if (!weeks.length || new Date(day.date).getUTCDay() === 0) weeks.push([]);
     weeks[weeks.length - 1].push(day);
   });
 
   return (
-    <section className="calendar" aria-label={text.activity} aria-busy={!days}>
+    <section className="calendar" aria-label={text.activity}>
       <div className="summary">
         <h2>{text.activity}</h2>
-        {days ? <div>{text.contributions(total)} {text.period}</div> :
-          <div className="placeholder" role="status" aria-label={text.loading} />}
+        <div>{text.contributions(total)} {text.period}</div>
       </div>
       <div className="scroll" ref={scroll}>
         <div className="weeks">
-          {!days && <div className="skeleton" aria-hidden="true" />}
           {weeks.map((week, index) => {
             const start = new Date(week[0].date);
             return (

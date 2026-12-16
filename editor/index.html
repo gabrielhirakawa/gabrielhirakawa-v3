@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Editor local · Gabriel Hirakawa</title>
+    <link rel="stylesheet" href="/editor/style.css" />
+    <link rel="icon" href="/favicon.svg" />
+    <script type="module" src="/editor/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <button id="menu" aria-label="Mostrar ou ocultar artigos">☰</button>
+      <a class="brand" href="/" target="_blank">gh<span>.</span></a>
+      <strong>Editor</strong><small>Local</small>
+      <span id="status" role="status"></span>
+      <button id="focus">Foco</button>
+      <button id="real">Ver no site ↗</button>
+      <button class="primary" id="save">Salvar</button>
+    </header>
+    <main>
+      <aside>
+        <button id="new" class="primary">＋ Novo artigo</button>
+        <div id="list"></div>
+      </aside>
+      <section id="workspace" hidden>
+        <div class="tools">
+          <button id="pt">PT</button><button id="en">EN</button>
+          <button id="details">Detalhes</button>
+          <button id="publish"></button>
+          <button id="toggle">Prévia</button>
+        </div>
+        <input
+          id="title"
+          placeholder="Título do artigo"
+          aria-label="Título do artigo"
+        />
+        <div class="panes">
+          <div id="writing">
+            <div class="toolbar">
+              <button id="heading" title="Subtítulo">H2</button>
+              <button id="bold" title="Negrito"><b>B</b></button>
+              <button id="italic" title="Itálico"><i>I</i></button>
+              <button id="link" title="Link">Link</button>
+              <button id="image" title="Inserir imagem">＋ Imagem</button>
+            </div>
+            <div id="markdown"></div>
+          </div>
+          <article id="preview">
+            <div class="caption">Prévia</div>
+            <h1 id="previewTitle"></h1>
+            <div id="byline"></div>
+            <div id="render"></div>
+          </article>
+        </div>
+        <footer><span id="stats"></span><span id="location"></span></footer>
+      </section>
+    </main>
+    <input
+      hidden
+      type="file"
+      id="upload"
+      accept="image/png,image/jpeg,image/webp,image/avif,image/gif"
+    />
+    <dialog id="metadata">
+      <form>
+        <h2 id="dialogTitle">Detalhes</h2>
+        <label>Título<input id="subject" required /></label>
+        <label
+          >Endereço do post<input
+            id="slug"
+            required
+            pattern="[a-z0-9]+(-[a-z0-9]+)*"
+            placeholder="meu-artigo"
+        /></label>
+        <label
+          >Resumo do card<textarea id="excerpt" required rows="3"></textarea>
+        </label>
+        <div class="row">
+          <label>Data<input type="date" id="date" required /></label>
+          <label
+            >Idioma<select id="lang">
+              <option value="pt">Português</option>
+              <option value="en">Inglês</option>
+            </select></label
+          >
+        </div>
+        <label>Tags separadas por vírgula<input id="tags" /></label>
+        <label
+          >Capa
+          <input
+            type="file"
+            id="cover"
+            accept="image/png,image/jpeg,image/webp,image/avif,image/gif"
+        /></label>
+        <div class="row" id="currentCover">
+          <img alt="Capa atual" id="thumbnail" /><button
+            id="removeCover"
+            type="button"
+          >
+            Remover capa
+          </button>
+        </div>
+        <div role="alert" id="formError"></div>
+        <div class="row">
+          <button type="button" id="cancel">Cancelar</button
+          ><button class="primary" id="submit">Aplicar</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

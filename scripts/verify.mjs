@@ -1,3 +1,4 @@
+import { blogEnabled } from '../src/lib/features.mjs';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -25,12 +26,22 @@ for (const file of files) {
   }
   if (!['/', '/en'].includes(path)) assert.ok(!html.includes('<astro-island '), file);
   for (const [, href] of html.matchAll(/(?:href|src)="(\/[^"]*)"/g)) {
-    const local = join('dist', href.split('#')[0]);
+    const local = join('dist', new URL(href, site).pathname.slice(1));
     assert.ok(existsSync(local), href);
   }
   urls.add(path);
 }
-for (const path of ['/', '/en', '/blog', '/en/blog', '/sobre', '/about']) assert.ok(urls.has(path));
+for (const path of ['/', '/en', '/sobre', '/about']) assert.ok(urls.has(path));
+for (const prefix of ['', '/en']) {
+  assert.equal(urls.has(prefix + '/blog'), blogEnabled);
+  assert.equal(existsSync('dist' + prefix + '/rss.xml'), blogEnabled);
+}
+if (!blogEnabled) {
+  assert.doesNotMatch(sitemap, /\/blog(\/|<)/);
+  for (const file of [...files, '404.html']) {
+    assert.doesNotMatch(read(file), /href="\/(en\/)?(blog|rss\.xml)(\/|")/);
+  }
+}
 assert.match(read('404.html'), /noindex/);
 assert.ok(read('robots.txt').includes(site.href + 'sitemap-index.xml'));
 console.log('HTML, SEO, RSS e links locais verificados em ' + urls.size + ' páginas.');

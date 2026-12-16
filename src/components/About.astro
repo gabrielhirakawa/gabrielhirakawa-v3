@@ -14,6 +14,7 @@ const years = today.getUTCFullYear() - 2020 - Number(today.getUTCMonth() < 10);
   </div>
   <p set:html={text.bio} />
   <p set:html={text.work} />
+  <p>{text.closing}</p>
 </div>
 <script>
   const now = new Date();

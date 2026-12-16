@@ -1,10 +1,11 @@
+import { blogEnabled } from './features.mjs';
 import { getCollection, type CollectionEntry } from 'astro:content';
 
 export type Language = 'pt' | 'en';
 export type Post = CollectionEntry<'posts'>;
 
-export async function published() {
-  const posts = await getCollection('posts', entry => !entry.data.draft);
+export async function listPosts(includeDrafts = false) {
+  const posts = await getCollection('posts', entry => (includeDrafts && import.meta.env.DEV) || !entry.data.draft);
   return posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 }
 
@@ -26,7 +27,8 @@ export function dateLabel(date: Date, lang: Language) {
 }
 
 export async function articlePaths(lang: Language) {
-  const posts = await published();
+  if (!blogEnabled) return [];
+  const posts = await listPosts(true);
   const ids = new Set(posts.map(post => post.id));
   return posts.filter(post => post.id.endsWith('/' + lang)).map(post => {
     const slug = post.id.split('/')[0];

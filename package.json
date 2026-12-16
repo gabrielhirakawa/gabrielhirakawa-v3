@@ -11,7 +11,8 @@
     "build": "astro build",
     "check": "astro check",
     "preview": "astro preview",
-    "test": "astro build && node scripts/verify.mjs"
+    "test": "astro build && node scripts/verify.mjs",
+    "test:editor": "node --test editor/server.test.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
@@ -27,5 +28,16 @@
     "react-dom": "^19.3.1",
     "react-icons": "^5.7.0",
     "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "@codemirror/lang-markdown": "^6.5.3",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.3",
+    "@types/markdown-it": "^14.2.0",
+    "codemirror": "^6.0.2",
+    "esbuild": "^0.28.2",
+    "markdown-it": "^15.1.0",
+    "sharp": "^0.35.6",
+    "yaml": "^2.9.1"
   }
 }

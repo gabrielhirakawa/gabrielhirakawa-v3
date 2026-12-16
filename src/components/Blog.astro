@@ -1,10 +1,10 @@
 ---
 import { Image } from 'astro:assets';
 import { FiArrowRight, FiChevronDown, FiSearch } from 'react-icons/fi';
-import { published, articlesFor, articlePath, dateLabel, type Language } from '../lib/posts';
+import { listPosts, articlesFor, articlePath, dateLabel, type Language } from '../lib/posts';
 const lang = Astro.props.lang as Language;
 const en = lang === 'en';
-const posts = articlesFor(await published(), lang);
+const posts = articlesFor(await listPosts(true), lang);
 const years = [...new Set(posts.map(post => post.data.date.getUTCFullYear()))];
 ---
 <section class="blog">
@@ -37,6 +37,7 @@ const years = [...new Set(posts.map(post => post.data.date.getUTCFullYear()))];
           <a class="post-card" href={articlePath(post)}>
             {post.data.cover && <Image src={post.data.cover} width={280} format="webp" alt="" />}
             <div>
+              {post.data.draft && <span class="draft-label">{en ? 'Draft' : 'Rascunho'}</span>}
               <time datetime={post.data.date.toISOString()}>{dateLabel(post.data.date, lang)}</time>
               <h3>{post.data.title}</h3>
               <p>{post.data.excerpt}</p>

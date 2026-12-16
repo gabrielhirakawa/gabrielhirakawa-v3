@@ -3,6 +3,7 @@ import '@fontsource-variable/manrope/index.css';
 import '../styles/site.css';
 import { FiMoon, FiSun } from 'react-icons/fi';
 import { FaGithub, FaLinkedin } from 'react-icons/fa';
+import { blogEnabled } from '../lib/features.mjs';
 import Terminal from '../components/Terminal.astro';
 import { messages } from '../lib/messages';
 import type { Language, Post } from '../lib/posts';
@@ -51,8 +52,11 @@ const schema = post ? {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="alternate" type="application/rss+xml" href={feed} title="Gabriel Hirakawa — Blog" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    {blogEnabled && <link rel="alternate" type="application/rss+xml" href={feed} title="Gabriel Hirakawa — Blog" />}
     {page === '404' ? <meta name="robots" content="noindex" /> : <>
       <link rel="canonical" href={canonical} />
       {translated && <>
@@ -76,7 +80,27 @@ const schema = post ? {
   </head>
   <body>
     <script is:inline>
-      try { document.body.classList.toggle('light', localStorage.getItem('theme') === 'light'); } catch {}
+      (() => {
+        const system = window.matchMedia('(prefers-color-scheme: light)');
+        let preference;
+        try { preference = localStorage.getItem('theme'); } catch {}
+        function applyTheme() {
+          const light = preference === 'light' || (preference !== 'dark' && system.matches);
+          document.body.classList.toggle('light', light);
+          const button = document.getElementById('theme');
+          if (button) button.setAttribute('aria-label', light ? button.dataset.dark : button.dataset.light);
+        }
+        applyTheme();
+        system.addEventListener('change', applyTheme);
+        document.addEventListener('DOMContentLoaded', () => {
+          applyTheme();
+          document.getElementById('theme').onclick = () => {
+            preference = document.body.classList.contains('light') ? 'dark' : 'light';
+            applyTheme();
+            try { localStorage.setItem('theme', preference); } catch {}
+          };
+        });
+      })();
     </script>
     <Terminal />
     <header>
@@ -84,7 +108,11 @@ const schema = post ? {
       <nav aria-label={text.navigation}>
         <a href={en ? '/en' : '/'} aria-current={page === 'home' ? 'page' : undefined}>{text.home}</a>
         <a href={en ? '/about' : '/sobre'} aria-current={page === 'about' ? 'page' : undefined}>{text.about}</a>
-        <a href={en ? '/en/blog' : '/blog'} aria-current={blog ? 'page' : undefined}>Blog</a>
+        {blogEnabled ? (
+          <a href={en ? '/en/blog' : '/blog'} aria-current={blog ? 'page' : undefined}>Blog</a>
+        ) : (
+          <a role="link" aria-disabled="true">Blog</a>
+        )}
         <div class="language">
           <a href={path('pt')} lang="pt-BR" aria-label="Português" aria-current={!en ? 'true' : undefined}>PT</a>
           <span aria-hidden="true">/</span>
@@ -103,18 +131,5 @@ const schema = post ? {
       </div>}
       <slot name="activity" />
     </main>
-    <script>
-      const button = document.querySelector<HTMLButtonElement>('#theme')!;
-      const light = () => document.body.classList.contains('light');
-      function updateLabel() {
-        button.setAttribute('aria-label', (light() ? button.dataset.dark : button.dataset.light)!);
-      }
-      updateLabel();
-      button.onclick = () => {
-        document.body.classList.toggle('light');
-        updateLabel();
-        try { localStorage.setItem('theme', light() ? 'light' : 'dark'); } catch {}
-      };
-    </script>
   </body>
 </html>

@@ -8,7 +8,7 @@ button { cursor: pointer; }
   from { opacity: 0; transform: translateY(9px); }
   to { opacity: 1; transform: translateY(0); }
 }
-@keyframes pulse { from { opacity: .45; } to { opacity: 1; } }
+@keyframes pulse { from { opacity: .07; } to { opacity: .15; } }
 body {
 
   --bg: #1c1b1d;
@@ -85,6 +85,7 @@ body {
   }
   a:hover, button:hover, span, [aria-current] { color: var(--accent); }
   a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); }
+  nav a[aria-disabled="true"] { color: var(--muted); opacity: .6; cursor: not-allowed; }
   .language { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--muted); }
   .language a { font-size: inherit; }
   .language span { color: inherit; }
@@ -162,6 +163,16 @@ body {
     .post-card h3 { font-size: 18px; }
     .post-card time { font-size: 12px; }
     .post-card p { font-size: 14px; }
+  }
+  .byline .draft-label, .post-card .draft-label {
+    display: inline-block;
+    margin: 0 10px 0 0;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: #16a59622;
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 700;
   }
   .reading { width: 100%; margin: 0; }
   .post h1 {
@@ -332,17 +343,15 @@ body {
     gap: 6px;
     margin-bottom: 14px;
   }
-  .placeholder {
-    width: 192px;
-    height: 1em;
-    background: var(--accent);
-    opacity: .16;
-    border-radius: 4px;
+  @media (max-width: 440px) {
+    min-height: 180px;
   }
-  &[aria-busy="true"] .scroll { overflow: hidden; pointer-events: none; }
-  @media (prefers-reduced-motion: no-preference) {
-    &[aria-busy="true"] .weeks {
-      animation: pulse 900ms ease-in-out infinite alternate;
+  &[aria-busy="true"] {
+    background: var(--accent);
+    border-radius: 14px;
+    opacity: .12;
+    @media (prefers-reduced-motion: no-preference) {
+      animation: pulse 1s ease-in-out infinite alternate;
     }
   }
   .scroll { overflow-x: auto; scrollbar-width: thin; }
@@ -361,13 +370,6 @@ body {
   [data-level="3"] { opacity: .78; }
   [data-level="4"], .day:hover { opacity: 1; }
   .day:hover { outline: 1px solid var(--ink); }
-}
-.skeleton {
-  width: 100%; height: 98px; margin-top: 22px; opacity: .15;
-  background: var(--accent);
-  mask: repeating-linear-gradient(90deg,black 0 10px,transparent 10px 14px),
-        repeating-linear-gradient(black 0 10px,transparent 10px 14px);
-  mask-composite: intersect;
 }
 .light .sun, body:not(.light) .moon { display: none; }
 body .search input:focus { outline: none; }
