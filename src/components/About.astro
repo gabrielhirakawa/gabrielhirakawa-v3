@@ -1,0 +1,22 @@
+---
+import { messages } from '../lib/messages';
+import type { Language } from '../lib/posts';
+const text = messages[Astro.props.lang as Language];
+// Primeiro projeto confirmado em novembro de 2020.
+const today = new Date();
+const years = today.getUTCFullYear() - 2020 - Number(today.getUTCMonth() < 10);
+---
+<div class="bio">
+  <h1>{text.heading}<span>.</span></h1>
+  <div class="experience">
+    <strong id="years">{years}+</strong>
+    <p>{text.experience}</p>
+  </div>
+  <p set:html={text.bio} />
+  <p set:html={text.work} />
+</div>
+<script>
+  const now = new Date();
+  document.getElementById('years')!.textContent =
+    now.getFullYear() - 2020 - Number(now.getMonth() < 10) + '+';
+</script>

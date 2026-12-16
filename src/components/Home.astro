@@ -1,0 +1,35 @@
+---
+import { messages } from '../lib/messages';
+import type { Language } from '../lib/posts';
+const text = messages[Astro.props.lang as Language];
+---
+<p class="intro">{text.greeting}</p>
+<h1 id="name" aria-label="Gabriel Hirakawa"><span class="word">Gabriel</span>{' '}<span class="word">Hirakawa.</span></h1>
+<p>{text.intro}</p>
+<script is:inline>
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const name = document.getElementById('name');
+    const words = Array.from(name.querySelectorAll('.word'), el => {
+      const typed = document.createTextNode('');
+      const rest = document.createElement('span');
+      rest.className = 'remaining';
+      rest.textContent = el.textContent;
+      el.replaceChildren(typed, rest);
+      return { typed, rest };
+    });
+    name.classList.add('typing');
+    function typeWord(index) {
+      const { typed, rest } = words[index];
+      rest.classList.add('cursor');
+      function next() {
+        typed.appendData(rest.textContent[0]);
+        rest.textContent = rest.textContent.slice(1);
+        if (rest.textContent) return setTimeout(next, 85);
+        rest.remove();
+        if (words[index + 1]) setTimeout(() => typeWord(index + 1), 175);
+      }
+      setTimeout(next, 85);
+    }
+    typeWord(0);
+  }
+</script>

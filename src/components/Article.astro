@@ -1,0 +1,26 @@
+---
+import { render } from 'astro:content';
+import { FiArrowLeft } from 'react-icons/fi';
+import Site from '../layouts/Site.astro';
+import { dateLabel, type Post } from '../lib/posts';
+interface Props { post: Post; translated: boolean }
+const {post, translated} = Astro.props;
+const {Content} = await render(post);
+const {title, excerpt, date} = post.data;
+const en = post.id.endsWith('/en');
+const lang = en ? 'en' : 'pt';
+const minutes = Math.max(1, Math.ceil((post.body || '').split(/\s+/).length / 220));
+---
+<Site page="post" {lang} title={title + ' — Gabriel Hirakawa'} description={excerpt}
+  {post} {translated} image={post.data.cover?.src}>
+  <article class="post">
+    <p class="intro">Blog</p>
+    <h1>{title}</h1>
+    <div class="byline">
+      Gabriel Hirakawa · <time datetime={date.toISOString()}>{dateLabel(date, lang)}</time>
+      · {minutes} {en ? 'min read' : 'min de leitura'}
+    </div>
+    <div class="content"><Content /></div>
+    <a href={en ? '/en/blog' : '/blog'}><FiArrowLeft /> {en ? 'All posts' : 'Todos os posts'}</a>
+  </article>
+</Site>

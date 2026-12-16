@@ -1,0 +1,37 @@
+---
+import Site from '../layouts/Site.astro';
+import Home from '../components/Home.astro';
+import About from '../components/About.astro';
+import Blog from '../components/Blog.astro';
+import Activity from '../components/Activity';
+import { messages } from '../lib/messages';
+import type { Language } from '../lib/posts';
+
+export function getStaticPaths() {
+  return (['pt', 'en'] as const).flatMap(lang => {
+    const en = lang === 'en';
+    return [
+      {params: {path: en ? 'en' : undefined}, props: {lang, page: 'home'}},
+      {params: {path: en ? 'about' : 'sobre'}, props: {lang, page: 'about'}},
+      {params: {path: en ? 'en/blog' : 'blog'}, props: {lang, page: 'blog'}}
+    ];
+  });
+}
+interface Props {lang: Language; page: 'home' | 'about' | 'blog'}
+const {lang, page} = Astro.props;
+const text = messages[lang];
+const title = page === 'home' ? 'Gabriel Hirakawa — ' + text.role :
+  (page === 'about' ? text.about : 'Blog') + ' — Gabriel Hirakawa';
+const description = page === 'home' ? text.intro : page === 'about'
+  ? text.bio.replace(/<[^>]+>/g, '')
+  : lang === 'pt' ? 'Artigos de Gabriel Hirakawa sobre programação, tecnologia e carreira.' :
+    'Articles by Gabriel Hirakawa on programming, technology and life as a developer.';
+---
+<Site {page} {lang} {title} {description}>
+  {page === 'home' && <Home {lang} />}
+  {page === 'about' && <About {lang} />}
+  {page === 'blog' && <Blog {lang} />}
+  <Fragment slot="activity">
+    {page === 'home' && <Activity client:visible lang={lang} />}
+  </Fragment>
+</Site>

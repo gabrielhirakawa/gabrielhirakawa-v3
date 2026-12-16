@@ -1,0 +1,7 @@
+---
+import Article from '../../../components/Article.astro';
+import { articlePaths, type Post } from '../../../lib/posts';
+export const getStaticPaths = () => articlePaths('en');
+interface Props { post: Post; translated: boolean }
+---
+<Article {...Astro.props} />

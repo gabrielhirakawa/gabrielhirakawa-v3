@@ -1,0 +1,73 @@
+---
+import { Image } from 'astro:assets';
+import { FiArrowRight, FiChevronDown, FiSearch } from 'react-icons/fi';
+import { published, articlesFor, articlePath, dateLabel, type Language } from '../lib/posts';
+const lang = Astro.props.lang as Language;
+const en = lang === 'en';
+const posts = articlesFor(await published(), lang);
+const years = [...new Set(posts.map(post => post.data.date.getUTCFullYear()))];
+---
+<section class="blog">
+  <h1>Blog<span>.</span></h1>
+  <div class="blog-layout">
+    <aside aria-label={en ? 'Filters' : 'Filtros'}>
+      <label>
+        {en ? 'Search' : 'Buscar'}
+        <div class="search">
+          <FiSearch aria-hidden="true" />
+          <input type="search" placeholder={en ? 'Title or summary' : 'Título ou resumo'} />
+        </div>
+      </label>
+      <label>
+        {en ? 'Year' : 'Ano'}
+        <div class="year-filter">
+          <select>
+            <option value="">{en ? 'All years' : 'Todos os anos'}</option>
+            {years.map(year => <option>{year}</option>)}
+          </select>
+          <FiChevronDown aria-hidden="true" />
+        </div>
+      </label>
+    </aside>
+    <div class="results">
+      <h2 aria-live="polite" data-label={en ? 'Results' : 'Resultados'}>{en ? 'Latest posts' : 'Últimos posts'}</h2>
+      <p hidden={posts.length > 0}>{en ? 'No posts found.' : 'Nenhum post encontrado.'}</p>
+      {posts.map(post => (
+        <article lang={post.id.split('/')[1]} data-year={post.data.date.getUTCFullYear()}>
+          <a class="post-card" href={articlePath(post)}>
+            {post.data.cover && <Image src={post.data.cover} width={280} format="webp" alt="" />}
+            <div>
+              <time datetime={post.data.date.toISOString()}>{dateLabel(post.data.date, lang)}</time>
+              <h3>{post.data.title}</h3>
+              <p>{post.data.excerpt}</p>
+              <span>{en ? 'Read article' : 'Ler artigo'} <FiArrowRight /></span>
+            </div>
+          </a>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+<script>
+  const search = document.querySelector<HTMLInputElement>('.search input')!;
+  const year = document.querySelector<HTMLSelectElement>('.year-filter select')!;
+  const heading = document.querySelector<HTMLElement>('.results h2')!;
+  const initial = heading.textContent;
+  const empty = document.querySelector<HTMLElement>('.results > p')!;
+  const normalize = (value: string) => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const posts = Array.from(document.querySelectorAll('article'), el => ({
+    el, text: normalize(el.querySelector('h3')!.textContent + ' ' + el.querySelector('p')!.textContent)
+  }));
+  function filter() {
+    const query = normalize(search.value.trim());
+    let count = 0;
+    for (const {el, text} of posts) {
+      el.hidden = Boolean(year.value && year.value !== el.dataset.year) || !text.includes(query);
+      if (!el.hidden) count++;
+    }
+    empty.hidden = count > 0;
+    heading.textContent = query || year.value ? heading.dataset.label + ' (' + count + ')' : initial;
+  }
+  search.oninput = year.onchange = filter;
+  window.addEventListener('pageshow', filter);
+</script>

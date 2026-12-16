@@ -1,0 +1,120 @@
+---
+import '@fontsource-variable/manrope/index.css';
+import '../styles/site.css';
+import { FiMoon, FiSun } from 'react-icons/fi';
+import { FaGithub, FaLinkedin } from 'react-icons/fa';
+import Terminal from '../components/Terminal.astro';
+import { messages } from '../lib/messages';
+import type { Language, Post } from '../lib/posts';
+
+interface Props {
+  lang: Language;
+  page: 'home' | 'about' | 'blog' | 'post' | '404';
+  title: string;
+  description: string;
+  post?: Post;
+  translated?: boolean;
+  image?: string;
+}
+const {lang, page, title, description, post, translated = true, image = '/social.png'} = Astro.props;
+const text = messages[lang];
+const en = lang === 'en';
+const blog = page === 'blog' || page === 'post';
+const path = (language: Language) => {
+  const prefix = language === 'en' ? '/en' : '';
+  if (blog) return prefix + '/blog' + (post && translated ? '/' + post.id.split('/')[0] : '');
+  if (page === 'about') return language === 'en' ? '/about' : '/sobre';
+  return prefix || '/';
+};
+const site = Astro.site!;
+const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', site).href;
+const preview = new URL(image, site).href;
+const feed = en ? '/en/rss.xml' : '/rss.xml';
+const github = 'https://github.com/gabrielhirakawa';
+const linkedin = 'https://br.linkedin.com/in/gabrielhirakawa';
+const person = {
+  '@type': 'Person', '@id': site.href + '#person', name: 'Gabriel Hirakawa',
+  url: site.href, sameAs: [github, linkedin], jobTitle: text.role,
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'Fatec Mogi das Cruzes' }
+};
+const schema = post ? {
+  '@type': 'BlogPosting', headline: post.data.title, image: preview, author: person,
+  datePublished: post.data.date, dateModified: post.data.updatedAt || post.data.date,
+  keywords: post.data.tags, mainEntityOfPage: canonical
+} : { '@type': page === 'blog' ? 'Blog' : page === 'about' ? 'AboutPage' : 'WebSite',
+  name: title, url: canonical, author: person };
+---
+<!doctype html>
+<html lang={text.locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" href={feed} title="Gabriel Hirakawa — Blog" />
+    {page === '404' ? <meta name="robots" content="noindex" /> : <>
+      <link rel="canonical" href={canonical} />
+      {translated && <>
+        <link rel="alternate" hreflang="pt-BR" href={new URL(path('pt'), site)} />
+        <link rel="alternate" hreflang="en" href={new URL(path('en'), site)} />
+      </>}
+      <meta property="og:locale" content={en ? 'en_US' : 'pt_BR'} />
+      <meta property="og:type" content={post ? 'article' : 'website'} />
+      <meta property="og:url" content={canonical} />
+      <meta property="og:title" content={title} />
+      <meta property="og:description" content={description} />
+      <meta property="og:image" content={preview} />
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:image" content={preview} />
+      <meta name="twitter:title" content={title} />
+      <meta name="twitter:description" content={description} />
+      <script is:inline type="application/ld+json" set:html={JSON.stringify({
+        '@context': 'https://schema.org', ...schema, description, inLanguage: text.locale
+      }).replace(/</g, '\\u003c')} />
+    </>}
+  </head>
+  <body>
+    <script is:inline>
+      try { document.body.classList.toggle('light', localStorage.getItem('theme') === 'light'); } catch {}
+    </script>
+    <Terminal />
+    <header>
+      <a class="initials" href={en ? '/en' : '/'} aria-label="Gabriel Hirakawa">gh<span>.</span></a>
+      <nav aria-label={text.navigation}>
+        <a href={en ? '/en' : '/'} aria-current={page === 'home' ? 'page' : undefined}>{text.home}</a>
+        <a href={en ? '/about' : '/sobre'} aria-current={page === 'about' ? 'page' : undefined}>{text.about}</a>
+        <a href={en ? '/en/blog' : '/blog'} aria-current={blog ? 'page' : undefined}>Blog</a>
+        <div class="language">
+          <a href={path('pt')} lang="pt-BR" aria-label="Português" aria-current={!en ? 'true' : undefined}>PT</a>
+          <span aria-hidden="true">/</span>
+          <a href={path('en')} lang="en" aria-label="English" aria-current={en ? 'true' : undefined}>EN</a>
+        </div>
+        <button id="theme" aria-label={text.theme[0]} data-light={text.theme[0]} data-dark={text.theme[1]}>
+          <FiSun className="sun" /><FiMoon className="moon" />
+        </button>
+      </nav>
+    </header>
+    <main class:list={[{ reading: page !== 'home' }]}>
+      <slot />
+      {page !== 'blog' && page !== '404' && <div class="social">
+        <a href={github}><FaGithub /> GitHub</a>
+        <a href={linkedin}><FaLinkedin /> LinkedIn</a>
+      </div>}
+      <slot name="activity" />
+    </main>
+    <script>
+      const button = document.querySelector<HTMLButtonElement>('#theme')!;
+      const light = () => document.body.classList.contains('light');
+      function updateLabel() {
+        button.setAttribute('aria-label', (light() ? button.dataset.dark : button.dataset.light)!);
+      }
+      updateLabel();
+      button.onclick = () => {
+        document.body.classList.toggle('light');
+        updateLabel();
+        try { localStorage.setItem('theme', light() ? 'light' : 'dark'); } catch {}
+      };
+    </script>
+  </body>
+</html>
